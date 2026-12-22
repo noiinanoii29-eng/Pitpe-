@@ -1,4 +1,4 @@
-# PITPE® — Underground Music Index
+# PITPE — Underground Music Index
 
 A responsive React + Vite starter for a worldwide underground rap / hip-hop directory.
 
@@ -47,3 +47,9 @@ This version seeds 100 unique artist profile entries, each with five Spotify dis
 Important: the five rows are search shortcuts, not verified song titles or a ranked top-five list. Confirm each title before publishing.
 Profile images are generated initials placeholders, not official artist photographs. Replace them with licensed/official images before public launch.
 Country, genre, and short bio fields are starter metadata and should be reviewed for accuracy.
+
+
+## Visual update
+- PITPE branding no longer includes the registered symbol.
+- Homepage uses a dark navy / electric-blue visual theme.
+- No decorative people or stock-photo sections are used; image areas are reserved for artist profile images.

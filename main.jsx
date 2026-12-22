@@ -4545,7 +4545,7 @@ function App() {
 
   return <div className="app">
     <header className="topbar">
-      <a className="logo" href="#" onClick={()=>{setAdmin(false);setActive(null)}}>PITPE<span>®</span></a>
+      <a className="logo" href="#" onClick={()=>{setAdmin(false);setActive(null)}}>PITPE</a>
       <nav className={mobileMenu?"nav open":"nav"}>
         <a href="#artists" onClick={()=>setMobileMenu(false)}>ARTISTS</a><a href="#charts" onClick={()=>setMobileMenu(false)}>CHARTS</a><a href="#about" onClick={()=>setMobileMenu(false)}>ABOUT</a>
       </nav>
@@ -4577,9 +4577,9 @@ function App() {
         {ranked.length ? <div className="chart-list">{ranked.map((t,i)=><div className="chart-row" key={t.id}><span className="chart-rank">{String(i+1).padStart(2,"0")}</span><div className="chart-track"><b>{t.title}</b><small>{t.artist}</small></div><span className="chart-streams">{Number(t.streams).toLocaleString()}</span><a href={t.url||"#"} target="_blank" rel="noreferrer">LISTEN ↗</a></div>)}</div> : <div className="chart-empty"><Disc3 size={28}/><div><b>CHART DATA AWAITING INPUT</b><p>Verified stream counts will appear here once added through the admin dashboard.</p></div></div>}
         <p className="data-note">Stream counts are not invented. Add verified figures and source details in the admin panel.</p>
       </section>
-      <section id="about" className="about-section"><div className="eyebrow">03 / ABOUT PITPE</div><h2>BUILT FOR THE<br/><em>OUTSIDE</em> SOUND.</h2><p>PITPE documents the artists, tracks and movements shaping underground rap around the world. No gatekeeping. Just discovery.</p><span className="about-sign">PITPE® — 2026</span></section>
+      <section id="about" className="about-section"><div className="eyebrow">03 / ABOUT PITPE</div><h2>BUILT FOR THE<br/><em>OUTSIDE</em> SOUND.</h2><p>PITPE documents the artists, tracks and movements shaping underground rap around the world. No gatekeeping. Just discovery.</p><span className="about-sign">PITPE — 2026</span></section>
     </>}
-    <footer><a className="logo" href="#">PITPE<span>®</span></a><span>UNDERGROUND IS NOT DEAD.</span><span>© 2026 PITPE — INDEPENDENT MUSIC INDEX</span></footer>
+    <footer><a className="logo" href="#">PITPE</a><span>UNDERGROUND IS NOT DEAD.</span><span>© 2026 PITPE — INDEPENDENT MUSIC INDEX</span></footer>
   </div>;
 }
 createRoot(document.getElementById("root")).render(<App/>);
