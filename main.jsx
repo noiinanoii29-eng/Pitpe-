@@ -1,7 +1,22 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Search, ArrowUpRight, Menu, X, LockKeyhole, Plus, Trash2, Pencil, LogOut, Disc3, Radio, Globe2 } from "lucide-react";
 import "./style.css";
+
+function ArtistPhoto({ name, fallback, alt, className, loading = "lazy", enabled = false }) {
+  const [src, setSrc] = useState(fallback);
+  useEffect(() => {
+    let cancelled = false;
+    if (!enabled || !name) { setSrc(fallback); return () => { cancelled = true; }; }
+    const page = encodeURIComponent(String(name).trim().replace(/\s+/g, "_"));
+    fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${page}`, { headers: { Accept: "application/json" } })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => { if (!cancelled && data?.thumbnail?.source) setSrc(data.thumbnail.source); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [name, fallback, enabled]);
+  return <img src={src || fallback} alt={alt || name || "Artist"} className={className} loading={loading} onError={() => setSrc(fallback)} />;
+}
 
 const starterArtists = [
   {
@@ -9,43 +24,54 @@ const starterArtists = [
     "name": "Playboi Carti",
     "tag": "USA",
     "genre": "UNDERGROUND RAP · TRAP",
-    "image": "https://ui-avatars.com/api/?name=Playboi%20Carti&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Playboi%20Carti&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Playboi Carti is an artist associated with the underground rap · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-1-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-1-verified-1",
+        "title": "Timeless (feat. Playboi Carti)",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Playboi%20Carti%20top%20songs"
+        "url": "https://open.spotify.com/search/Playboi%20Carti%20Timeless%20%28feat.%20Playboi%20Carti%29",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Playboi%20Carti%20Timeless%20%28feat.%20Playboi%20Carti%29",
+        "verified": true
       },
       {
-        "id": "pitpe-1-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-1-verified-2",
+        "title": "FE!N (feat. Playboi Carti)",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Playboi%20Carti%20top%20songs"
+        "url": "https://open.spotify.com/search/Playboi%20Carti%20FE%21N%20%28feat.%20Playboi%20Carti%29",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Playboi%20Carti%20FE%21N%20%28feat.%20Playboi%20Carti%29",
+        "verified": true
       },
       {
-        "id": "pitpe-1-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-1-verified-3",
+        "title": "Popular (with Playboi Carti & Madonna)",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Playboi%20Carti%20top%20songs"
+        "url": "https://open.spotify.com/search/Playboi%20Carti%20Popular%20%28with%20Playboi%20Carti%20%26%20Madonna%29",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Playboi%20Carti%20Popular%20%28with%20Playboi%20Carti%20%26%20Madonna%29",
+        "verified": true
       },
       {
-        "id": "pitpe-1-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-1-verified-4",
+        "title": "Magnolia",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Playboi%20Carti%20top%20songs"
+        "url": "https://open.spotify.com/search/Playboi%20Carti%20Magnolia",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Playboi%20Carti%20Magnolia",
+        "verified": true
       },
       {
-        "id": "pitpe-1-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-1-verified-5",
+        "title": "Sky",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Playboi%20Carti%20top%20songs"
+        "url": "https://open.spotify.com/search/Playboi%20Carti%20Sky",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Playboi%20Carti%20Sky",
+        "verified": true
       }
     ]
   },
@@ -54,43 +80,18 @@ const starterArtists = [
     "name": "Yeat",
     "tag": "USA",
     "genre": "RAGE · TRAP",
-    "image": "https://ui-avatars.com/api/?name=Yeat&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Yeat&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Yeat is an artist associated with the rage · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-2-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-2-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Yeat%20top%20songs"
-      },
-      {
-        "id": "pitpe-2-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Yeat%20top%20songs"
-      },
-      {
-        "id": "pitpe-2-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Yeat%20top%20songs"
-      },
-      {
-        "id": "pitpe-2-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Yeat%20top%20songs"
-      },
-      {
-        "id": "pitpe-2-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Yeat%20top%20songs"
+        "url": "https://open.spotify.com/search/Yeat%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Yeat%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -99,43 +100,18 @@ const starterArtists = [
     "name": "Ken Carson",
     "tag": "USA",
     "genre": "PLUGGNB · CLOUD RAP",
-    "image": "https://ui-avatars.com/api/?name=Ken%20Carson&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Ken%20Carson&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Ken Carson is an artist associated with the pluggnb · cloud rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-3-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-3-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Ken%20Carson%20top%20songs"
-      },
-      {
-        "id": "pitpe-3-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Ken%20Carson%20top%20songs"
-      },
-      {
-        "id": "pitpe-3-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Ken%20Carson%20top%20songs"
-      },
-      {
-        "id": "pitpe-3-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Ken%20Carson%20top%20songs"
-      },
-      {
-        "id": "pitpe-3-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Ken%20Carson%20top%20songs"
+        "url": "https://open.spotify.com/search/Ken%20Carson%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Ken%20Carson%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -144,43 +120,18 @@ const starterArtists = [
     "name": "Destroy Lonely",
     "tag": "USA",
     "genre": "ALTERNATIVE HIP-HOP",
-    "image": "https://ui-avatars.com/api/?name=Destroy%20Lonely&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Destroy%20Lonely&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Destroy Lonely is an artist associated with the alternative hip-hop scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-4-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-4-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Destroy%20Lonely%20top%20songs"
-      },
-      {
-        "id": "pitpe-4-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Destroy%20Lonely%20top%20songs"
-      },
-      {
-        "id": "pitpe-4-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Destroy%20Lonely%20top%20songs"
-      },
-      {
-        "id": "pitpe-4-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Destroy%20Lonely%20top%20songs"
-      },
-      {
-        "id": "pitpe-4-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Destroy%20Lonely%20top%20songs"
+        "url": "https://open.spotify.com/search/Destroy%20Lonely%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Destroy%20Lonely%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -189,43 +140,18 @@ const starterArtists = [
     "name": "Lazer Dim 700",
     "tag": "USA",
     "genre": "DRILL · STREET RAP",
-    "image": "https://ui-avatars.com/api/?name=Lazer%20Dim%20700&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Lazer%20Dim%20700&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Lazer Dim 700 is an artist associated with the drill · street rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-5-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-5-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Lazer%20Dim%20700%20top%20songs"
-      },
-      {
-        "id": "pitpe-5-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lazer%20Dim%20700%20top%20songs"
-      },
-      {
-        "id": "pitpe-5-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lazer%20Dim%20700%20top%20songs"
-      },
-      {
-        "id": "pitpe-5-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lazer%20Dim%20700%20top%20songs"
-      },
-      {
-        "id": "pitpe-5-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lazer%20Dim%20700%20top%20songs"
+        "url": "https://open.spotify.com/search/Lazer%20Dim%20700%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Lazer%20Dim%20700%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -234,43 +160,18 @@ const starterArtists = [
     "name": "Glokk40Spaz",
     "tag": "USA",
     "genre": "CLOUD RAP · EXPERIMENTAL",
-    "image": "https://ui-avatars.com/api/?name=Glokk40Spaz&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Glokk40Spaz&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Glokk40Spaz is an artist associated with the cloud rap · experimental scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-6-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-6-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Glokk40Spaz%20top%20songs"
-      },
-      {
-        "id": "pitpe-6-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Glokk40Spaz%20top%20songs"
-      },
-      {
-        "id": "pitpe-6-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Glokk40Spaz%20top%20songs"
-      },
-      {
-        "id": "pitpe-6-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Glokk40Spaz%20top%20songs"
-      },
-      {
-        "id": "pitpe-6-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Glokk40Spaz%20top%20songs"
+        "url": "https://open.spotify.com/search/Glokk40Spaz%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Glokk40Spaz%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -279,43 +180,18 @@ const starterArtists = [
     "name": "OsamaSon",
     "tag": "USA",
     "genre": "UNDERGROUND RAP · TRAP",
-    "image": "https://ui-avatars.com/api/?name=OsamaSon&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=OsamaSon&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "OsamaSon is an artist associated with the underground rap · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-7-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-7-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/OsamaSon%20top%20songs"
-      },
-      {
-        "id": "pitpe-7-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/OsamaSon%20top%20songs"
-      },
-      {
-        "id": "pitpe-7-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/OsamaSon%20top%20songs"
-      },
-      {
-        "id": "pitpe-7-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/OsamaSon%20top%20songs"
-      },
-      {
-        "id": "pitpe-7-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/OsamaSon%20top%20songs"
+        "url": "https://open.spotify.com/search/OsamaSon%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=OsamaSon%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -324,43 +200,18 @@ const starterArtists = [
     "name": "Nettspend",
     "tag": "USA",
     "genre": "RAGE · TRAP",
-    "image": "https://ui-avatars.com/api/?name=Nettspend&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Nettspend&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Nettspend is an artist associated with the rage · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-8-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-8-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Nettspend%20top%20songs"
-      },
-      {
-        "id": "pitpe-8-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Nettspend%20top%20songs"
-      },
-      {
-        "id": "pitpe-8-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Nettspend%20top%20songs"
-      },
-      {
-        "id": "pitpe-8-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Nettspend%20top%20songs"
-      },
-      {
-        "id": "pitpe-8-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Nettspend%20top%20songs"
+        "url": "https://open.spotify.com/search/Nettspend%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Nettspend%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -369,43 +220,18 @@ const starterArtists = [
     "name": "xaviersobased",
     "tag": "USA",
     "genre": "PLUGGNB · CLOUD RAP",
-    "image": "https://ui-avatars.com/api/?name=xaviersobased&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=xaviersobased&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "xaviersobased is an artist associated with the pluggnb · cloud rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-9-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-9-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/xaviersobased%20top%20songs"
-      },
-      {
-        "id": "pitpe-9-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/xaviersobased%20top%20songs"
-      },
-      {
-        "id": "pitpe-9-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/xaviersobased%20top%20songs"
-      },
-      {
-        "id": "pitpe-9-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/xaviersobased%20top%20songs"
-      },
-      {
-        "id": "pitpe-9-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/xaviersobased%20top%20songs"
+        "url": "https://open.spotify.com/search/xaviersobased%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=xaviersobased%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -414,43 +240,18 @@ const starterArtists = [
     "name": "Che",
     "tag": "USA",
     "genre": "ALTERNATIVE HIP-HOP",
-    "image": "https://ui-avatars.com/api/?name=Che&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Che&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Che is an artist associated with the alternative hip-hop scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-10-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-10-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Che%20top%20songs"
-      },
-      {
-        "id": "pitpe-10-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Che%20top%20songs"
-      },
-      {
-        "id": "pitpe-10-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Che%20top%20songs"
-      },
-      {
-        "id": "pitpe-10-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Che%20top%20songs"
-      },
-      {
-        "id": "pitpe-10-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Che%20top%20songs"
+        "url": "https://open.spotify.com/search/Che%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Che%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -459,43 +260,18 @@ const starterArtists = [
     "name": "Slayr",
     "tag": "USA",
     "genre": "DRILL · STREET RAP",
-    "image": "https://ui-avatars.com/api/?name=Slayr&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Slayr&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Slayr is an artist associated with the drill · street rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-11-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-11-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Slayr%20top%20songs"
-      },
-      {
-        "id": "pitpe-11-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Slayr%20top%20songs"
-      },
-      {
-        "id": "pitpe-11-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Slayr%20top%20songs"
-      },
-      {
-        "id": "pitpe-11-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Slayr%20top%20songs"
-      },
-      {
-        "id": "pitpe-11-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Slayr%20top%20songs"
+        "url": "https://open.spotify.com/search/Slayr%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Slayr%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -504,43 +280,18 @@ const starterArtists = [
     "name": "Hardrock",
     "tag": "USA",
     "genre": "CLOUD RAP · EXPERIMENTAL",
-    "image": "https://ui-avatars.com/api/?name=Hardrock&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Hardrock&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Hardrock is an artist associated with the cloud rap · experimental scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-12-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-12-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Hardrock%20top%20songs"
-      },
-      {
-        "id": "pitpe-12-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Hardrock%20top%20songs"
-      },
-      {
-        "id": "pitpe-12-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Hardrock%20top%20songs"
-      },
-      {
-        "id": "pitpe-12-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Hardrock%20top%20songs"
-      },
-      {
-        "id": "pitpe-12-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Hardrock%20top%20songs"
+        "url": "https://open.spotify.com/search/Hardrock%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Hardrock%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -549,43 +300,18 @@ const starterArtists = [
     "name": "Tana",
     "tag": "USA",
     "genre": "UNDERGROUND RAP · TRAP",
-    "image": "https://ui-avatars.com/api/?name=Tana&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Tana&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Tana is an artist associated with the underground rap · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-13-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-13-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Tana%20top%20songs"
-      },
-      {
-        "id": "pitpe-13-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Tana%20top%20songs"
-      },
-      {
-        "id": "pitpe-13-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Tana%20top%20songs"
-      },
-      {
-        "id": "pitpe-13-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Tana%20top%20songs"
-      },
-      {
-        "id": "pitpe-13-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Tana%20top%20songs"
+        "url": "https://open.spotify.com/search/Tana%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Tana%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -594,43 +320,18 @@ const starterArtists = [
     "name": "Summrs",
     "tag": "USA",
     "genre": "RAGE · TRAP",
-    "image": "https://ui-avatars.com/api/?name=Summrs&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Summrs&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Summrs is an artist associated with the rage · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-14-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-14-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Summrs%20top%20songs"
-      },
-      {
-        "id": "pitpe-14-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Summrs%20top%20songs"
-      },
-      {
-        "id": "pitpe-14-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Summrs%20top%20songs"
-      },
-      {
-        "id": "pitpe-14-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Summrs%20top%20songs"
-      },
-      {
-        "id": "pitpe-14-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Summrs%20top%20songs"
+        "url": "https://open.spotify.com/search/Summrs%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Summrs%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -639,43 +340,18 @@ const starterArtists = [
     "name": "Autumn!",
     "tag": "USA",
     "genre": "PLUGGNB · CLOUD RAP",
-    "image": "https://ui-avatars.com/api/?name=Autumn%21&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Autumn%21&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Autumn! is an artist associated with the pluggnb · cloud rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-15-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-15-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Autumn%21%20top%20songs"
-      },
-      {
-        "id": "pitpe-15-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Autumn%21%20top%20songs"
-      },
-      {
-        "id": "pitpe-15-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Autumn%21%20top%20songs"
-      },
-      {
-        "id": "pitpe-15-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Autumn%21%20top%20songs"
-      },
-      {
-        "id": "pitpe-15-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Autumn%21%20top%20songs"
+        "url": "https://open.spotify.com/search/Autumn%21%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Autumn%21%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -684,43 +360,18 @@ const starterArtists = [
     "name": "KanKan",
     "tag": "USA",
     "genre": "ALTERNATIVE HIP-HOP",
-    "image": "https://ui-avatars.com/api/?name=KanKan&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=KanKan&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "KanKan is an artist associated with the alternative hip-hop scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-16-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-16-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/KanKan%20top%20songs"
-      },
-      {
-        "id": "pitpe-16-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/KanKan%20top%20songs"
-      },
-      {
-        "id": "pitpe-16-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/KanKan%20top%20songs"
-      },
-      {
-        "id": "pitpe-16-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/KanKan%20top%20songs"
-      },
-      {
-        "id": "pitpe-16-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/KanKan%20top%20songs"
+        "url": "https://open.spotify.com/search/KanKan%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=KanKan%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -729,43 +380,18 @@ const starterArtists = [
     "name": "SoFaygo",
     "tag": "USA",
     "genre": "DRILL · STREET RAP",
-    "image": "https://ui-avatars.com/api/?name=SoFaygo&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=SoFaygo&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "SoFaygo is an artist associated with the drill · street rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-17-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-17-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/SoFaygo%20top%20songs"
-      },
-      {
-        "id": "pitpe-17-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/SoFaygo%20top%20songs"
-      },
-      {
-        "id": "pitpe-17-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/SoFaygo%20top%20songs"
-      },
-      {
-        "id": "pitpe-17-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/SoFaygo%20top%20songs"
-      },
-      {
-        "id": "pitpe-17-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/SoFaygo%20top%20songs"
+        "url": "https://open.spotify.com/search/SoFaygo%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=SoFaygo%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -774,43 +400,18 @@ const starterArtists = [
     "name": "SSGKobe",
     "tag": "USA",
     "genre": "CLOUD RAP · EXPERIMENTAL",
-    "image": "https://ui-avatars.com/api/?name=SSGKobe&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=SSGKobe&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "SSGKobe is an artist associated with the cloud rap · experimental scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-18-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-18-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/SSGKobe%20top%20songs"
-      },
-      {
-        "id": "pitpe-18-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/SSGKobe%20top%20songs"
-      },
-      {
-        "id": "pitpe-18-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/SSGKobe%20top%20songs"
-      },
-      {
-        "id": "pitpe-18-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/SSGKobe%20top%20songs"
-      },
-      {
-        "id": "pitpe-18-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/SSGKobe%20top%20songs"
+        "url": "https://open.spotify.com/search/SSGKobe%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=SSGKobe%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -819,43 +420,18 @@ const starterArtists = [
     "name": "Dom Corleo",
     "tag": "USA",
     "genre": "UNDERGROUND RAP · TRAP",
-    "image": "https://ui-avatars.com/api/?name=Dom%20Corleo&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Dom%20Corleo&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Dom Corleo is an artist associated with the underground rap · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-19-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-19-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Dom%20Corleo%20top%20songs"
-      },
-      {
-        "id": "pitpe-19-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Dom%20Corleo%20top%20songs"
-      },
-      {
-        "id": "pitpe-19-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Dom%20Corleo%20top%20songs"
-      },
-      {
-        "id": "pitpe-19-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Dom%20Corleo%20top%20songs"
-      },
-      {
-        "id": "pitpe-19-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Dom%20Corleo%20top%20songs"
+        "url": "https://open.spotify.com/search/Dom%20Corleo%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Dom%20Corleo%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -864,43 +440,18 @@ const starterArtists = [
     "name": "Duwap Kaine",
     "tag": "USA",
     "genre": "RAGE · TRAP",
-    "image": "https://ui-avatars.com/api/?name=Duwap%20Kaine&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Duwap%20Kaine&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Duwap Kaine is an artist associated with the rage · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-20-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-20-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Duwap%20Kaine%20top%20songs"
-      },
-      {
-        "id": "pitpe-20-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Duwap%20Kaine%20top%20songs"
-      },
-      {
-        "id": "pitpe-20-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Duwap%20Kaine%20top%20songs"
-      },
-      {
-        "id": "pitpe-20-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Duwap%20Kaine%20top%20songs"
-      },
-      {
-        "id": "pitpe-20-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Duwap%20Kaine%20top%20songs"
+        "url": "https://open.spotify.com/search/Duwap%20Kaine%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Duwap%20Kaine%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -909,43 +460,18 @@ const starterArtists = [
     "name": "Lucki",
     "tag": "USA",
     "genre": "PLUGGNB · CLOUD RAP",
-    "image": "https://ui-avatars.com/api/?name=Lucki&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Lucki&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Lucki is an artist associated with the pluggnb · cloud rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-21-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-21-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Lucki%20top%20songs"
-      },
-      {
-        "id": "pitpe-21-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lucki%20top%20songs"
-      },
-      {
-        "id": "pitpe-21-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lucki%20top%20songs"
-      },
-      {
-        "id": "pitpe-21-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lucki%20top%20songs"
-      },
-      {
-        "id": "pitpe-21-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lucki%20top%20songs"
+        "url": "https://open.spotify.com/search/Lucki%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Lucki%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -954,43 +480,18 @@ const starterArtists = [
     "name": "Lil B",
     "tag": "USA",
     "genre": "ALTERNATIVE HIP-HOP",
-    "image": "https://ui-avatars.com/api/?name=Lil%20B&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Lil%20B&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Lil B is an artist associated with the alternative hip-hop scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-22-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-22-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20B%20top%20songs"
-      },
-      {
-        "id": "pitpe-22-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20B%20top%20songs"
-      },
-      {
-        "id": "pitpe-22-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20B%20top%20songs"
-      },
-      {
-        "id": "pitpe-22-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20B%20top%20songs"
-      },
-      {
-        "id": "pitpe-22-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20B%20top%20songs"
+        "url": "https://open.spotify.com/search/Lil%20B%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Lil%20B%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -999,43 +500,18 @@ const starterArtists = [
     "name": "Black Kray",
     "tag": "USA",
     "genre": "DRILL · STREET RAP",
-    "image": "https://ui-avatars.com/api/?name=Black%20Kray&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Black%20Kray&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Black Kray is an artist associated with the drill · street rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-23-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-23-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Black%20Kray%20top%20songs"
-      },
-      {
-        "id": "pitpe-23-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Black%20Kray%20top%20songs"
-      },
-      {
-        "id": "pitpe-23-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Black%20Kray%20top%20songs"
-      },
-      {
-        "id": "pitpe-23-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Black%20Kray%20top%20songs"
-      },
-      {
-        "id": "pitpe-23-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Black%20Kray%20top%20songs"
+        "url": "https://open.spotify.com/search/Black%20Kray%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Black%20Kray%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1044,43 +520,18 @@ const starterArtists = [
     "name": "SpaceGhostPurrp",
     "tag": "USA",
     "genre": "CLOUD RAP · EXPERIMENTAL",
-    "image": "https://ui-avatars.com/api/?name=SpaceGhostPurrp&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=SpaceGhostPurrp&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "SpaceGhostPurrp is an artist associated with the cloud rap · experimental scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-24-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-24-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/SpaceGhostPurrp%20top%20songs"
-      },
-      {
-        "id": "pitpe-24-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/SpaceGhostPurrp%20top%20songs"
-      },
-      {
-        "id": "pitpe-24-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/SpaceGhostPurrp%20top%20songs"
-      },
-      {
-        "id": "pitpe-24-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/SpaceGhostPurrp%20top%20songs"
-      },
-      {
-        "id": "pitpe-24-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/SpaceGhostPurrp%20top%20songs"
+        "url": "https://open.spotify.com/search/SpaceGhostPurrp%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=SpaceGhostPurrp%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1089,43 +540,18 @@ const starterArtists = [
     "name": "Hi-C",
     "tag": "USA",
     "genre": "UNDERGROUND RAP · TRAP",
-    "image": "https://ui-avatars.com/api/?name=Hi-C&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Hi-C&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Hi-C is an artist associated with the underground rap · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-25-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-25-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Hi-C%20top%20songs"
-      },
-      {
-        "id": "pitpe-25-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Hi-C%20top%20songs"
-      },
-      {
-        "id": "pitpe-25-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Hi-C%20top%20songs"
-      },
-      {
-        "id": "pitpe-25-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Hi-C%20top%20songs"
-      },
-      {
-        "id": "pitpe-25-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Hi-C%20top%20songs"
+        "url": "https://open.spotify.com/search/Hi-C%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Hi-C%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1134,43 +560,18 @@ const starterArtists = [
     "name": "2hollis",
     "tag": "USA",
     "genre": "RAGE · TRAP",
-    "image": "https://ui-avatars.com/api/?name=2hollis&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=2hollis&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "2hollis is an artist associated with the rage · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-26-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-26-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/2hollis%20top%20songs"
-      },
-      {
-        "id": "pitpe-26-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/2hollis%20top%20songs"
-      },
-      {
-        "id": "pitpe-26-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/2hollis%20top%20songs"
-      },
-      {
-        "id": "pitpe-26-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/2hollis%20top%20songs"
-      },
-      {
-        "id": "pitpe-26-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/2hollis%20top%20songs"
+        "url": "https://open.spotify.com/search/2hollis%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=2hollis%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1179,43 +580,18 @@ const starterArtists = [
     "name": "Frost Children",
     "tag": "USA",
     "genre": "PLUGGNB · CLOUD RAP",
-    "image": "https://ui-avatars.com/api/?name=Frost%20Children&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Frost%20Children&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Frost Children is an artist associated with the pluggnb · cloud rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-27-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-27-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Frost%20Children%20top%20songs"
-      },
-      {
-        "id": "pitpe-27-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Frost%20Children%20top%20songs"
-      },
-      {
-        "id": "pitpe-27-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Frost%20Children%20top%20songs"
-      },
-      {
-        "id": "pitpe-27-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Frost%20Children%20top%20songs"
-      },
-      {
-        "id": "pitpe-27-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Frost%20Children%20top%20songs"
+        "url": "https://open.spotify.com/search/Frost%20Children%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Frost%20Children%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1224,43 +600,18 @@ const starterArtists = [
     "name": "Bloodz Boi",
     "tag": "CHINA",
     "genre": "ALTERNATIVE HIP-HOP",
-    "image": "https://ui-avatars.com/api/?name=Bloodz%20Boi&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Bloodz%20Boi&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Bloodz Boi is an artist associated with the alternative hip-hop scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-28-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-28-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Bloodz%20Boi%20top%20songs"
-      },
-      {
-        "id": "pitpe-28-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Bloodz%20Boi%20top%20songs"
-      },
-      {
-        "id": "pitpe-28-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Bloodz%20Boi%20top%20songs"
-      },
-      {
-        "id": "pitpe-28-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Bloodz%20Boi%20top%20songs"
-      },
-      {
-        "id": "pitpe-28-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Bloodz%20Boi%20top%20songs"
+        "url": "https://open.spotify.com/search/Bloodz%20Boi%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Bloodz%20Boi%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1269,43 +620,18 @@ const starterArtists = [
     "name": "Billionhappy",
     "tag": "USA",
     "genre": "DRILL · STREET RAP",
-    "image": "https://ui-avatars.com/api/?name=Billionhappy&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Billionhappy&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Billionhappy is an artist associated with the drill · street rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-29-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-29-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Billionhappy%20top%20songs"
-      },
-      {
-        "id": "pitpe-29-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Billionhappy%20top%20songs"
-      },
-      {
-        "id": "pitpe-29-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Billionhappy%20top%20songs"
-      },
-      {
-        "id": "pitpe-29-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Billionhappy%20top%20songs"
-      },
-      {
-        "id": "pitpe-29-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Billionhappy%20top%20songs"
+        "url": "https://open.spotify.com/search/Billionhappy%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Billionhappy%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1314,43 +640,18 @@ const starterArtists = [
     "name": "Jackzebra",
     "tag": "USA",
     "genre": "CLOUD RAP · EXPERIMENTAL",
-    "image": "https://ui-avatars.com/api/?name=Jackzebra&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Jackzebra&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Jackzebra is an artist associated with the cloud rap · experimental scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-30-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-30-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Jackzebra%20top%20songs"
-      },
-      {
-        "id": "pitpe-30-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Jackzebra%20top%20songs"
-      },
-      {
-        "id": "pitpe-30-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Jackzebra%20top%20songs"
-      },
-      {
-        "id": "pitpe-30-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Jackzebra%20top%20songs"
-      },
-      {
-        "id": "pitpe-30-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Jackzebra%20top%20songs"
+        "url": "https://open.spotify.com/search/Jackzebra%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Jackzebra%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1359,43 +660,18 @@ const starterArtists = [
     "name": "Keith Ape",
     "tag": "SOUTH KOREA",
     "genre": "UNDERGROUND RAP · TRAP",
-    "image": "https://ui-avatars.com/api/?name=Keith%20Ape&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Keith%20Ape&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Keith Ape is an artist associated with the underground rap · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-31-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-31-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Keith%20Ape%20top%20songs"
-      },
-      {
-        "id": "pitpe-31-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Keith%20Ape%20top%20songs"
-      },
-      {
-        "id": "pitpe-31-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Keith%20Ape%20top%20songs"
-      },
-      {
-        "id": "pitpe-31-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Keith%20Ape%20top%20songs"
-      },
-      {
-        "id": "pitpe-31-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Keith%20Ape%20top%20songs"
+        "url": "https://open.spotify.com/search/Keith%20Ape%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Keith%20Ape%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1404,43 +680,18 @@ const starterArtists = [
     "name": "Yung Hurn",
     "tag": "AUSTRIA",
     "genre": "RAGE · TRAP",
-    "image": "https://ui-avatars.com/api/?name=Yung%20Hurn&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Yung%20Hurn&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Yung Hurn is an artist associated with the rage · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-32-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-32-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Yung%20Hurn%20top%20songs"
-      },
-      {
-        "id": "pitpe-32-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Yung%20Hurn%20top%20songs"
-      },
-      {
-        "id": "pitpe-32-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Yung%20Hurn%20top%20songs"
-      },
-      {
-        "id": "pitpe-32-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Yung%20Hurn%20top%20songs"
-      },
-      {
-        "id": "pitpe-32-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Yung%20Hurn%20top%20songs"
+        "url": "https://open.spotify.com/search/Yung%20Hurn%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Yung%20Hurn%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1449,43 +700,18 @@ const starterArtists = [
     "name": "Eric Reprid",
     "tag": "USA",
     "genre": "PLUGGNB · CLOUD RAP",
-    "image": "https://ui-avatars.com/api/?name=Eric%20Reprid&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Eric%20Reprid&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Eric Reprid is an artist associated with the pluggnb · cloud rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-33-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-33-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Eric%20Reprid%20top%20songs"
-      },
-      {
-        "id": "pitpe-33-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Eric%20Reprid%20top%20songs"
-      },
-      {
-        "id": "pitpe-33-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Eric%20Reprid%20top%20songs"
-      },
-      {
-        "id": "pitpe-33-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Eric%20Reprid%20top%20songs"
-      },
-      {
-        "id": "pitpe-33-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Eric%20Reprid%20top%20songs"
+        "url": "https://open.spotify.com/search/Eric%20Reprid%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Eric%20Reprid%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1494,43 +720,18 @@ const starterArtists = [
     "name": "AgusFortnite2008",
     "tag": "ARGENTINA",
     "genre": "ALTERNATIVE HIP-HOP",
-    "image": "https://ui-avatars.com/api/?name=AgusFortnite2008&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=AgusFortnite2008&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "AgusFortnite2008 is an artist associated with the alternative hip-hop scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-34-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-34-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/AgusFortnite2008%20top%20songs"
-      },
-      {
-        "id": "pitpe-34-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/AgusFortnite2008%20top%20songs"
-      },
-      {
-        "id": "pitpe-34-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/AgusFortnite2008%20top%20songs"
-      },
-      {
-        "id": "pitpe-34-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/AgusFortnite2008%20top%20songs"
-      },
-      {
-        "id": "pitpe-34-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/AgusFortnite2008%20top%20songs"
+        "url": "https://open.spotify.com/search/AgusFortnite2008%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=AgusFortnite2008%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1539,43 +740,18 @@ const starterArtists = [
     "name": "Stiffy",
     "tag": "USA",
     "genre": "DRILL · STREET RAP",
-    "image": "https://ui-avatars.com/api/?name=Stiffy&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Stiffy&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Stiffy is an artist associated with the drill · street rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-35-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-35-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Stiffy%20top%20songs"
-      },
-      {
-        "id": "pitpe-35-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Stiffy%20top%20songs"
-      },
-      {
-        "id": "pitpe-35-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Stiffy%20top%20songs"
-      },
-      {
-        "id": "pitpe-35-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Stiffy%20top%20songs"
-      },
-      {
-        "id": "pitpe-35-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Stiffy%20top%20songs"
+        "url": "https://open.spotify.com/search/Stiffy%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Stiffy%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1584,43 +760,18 @@ const starterArtists = [
     "name": "Illslick",
     "tag": "THAILAND",
     "genre": "CLOUD RAP · EXPERIMENTAL",
-    "image": "https://ui-avatars.com/api/?name=Illslick&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Illslick&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Illslick is an artist associated with the cloud rap · experimental scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-36-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-36-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Illslick%20top%20songs"
-      },
-      {
-        "id": "pitpe-36-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Illslick%20top%20songs"
-      },
-      {
-        "id": "pitpe-36-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Illslick%20top%20songs"
-      },
-      {
-        "id": "pitpe-36-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Illslick%20top%20songs"
-      },
-      {
-        "id": "pitpe-36-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Illslick%20top%20songs"
+        "url": "https://open.spotify.com/search/Illslick%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Illslick%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1629,43 +780,18 @@ const starterArtists = [
     "name": "Youngohm",
     "tag": "THAILAND",
     "genre": "UNDERGROUND RAP · TRAP",
-    "image": "https://ui-avatars.com/api/?name=Youngohm&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Youngohm&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Youngohm is an artist associated with the underground rap · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-37-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-37-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Youngohm%20top%20songs"
-      },
-      {
-        "id": "pitpe-37-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Youngohm%20top%20songs"
-      },
-      {
-        "id": "pitpe-37-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Youngohm%20top%20songs"
-      },
-      {
-        "id": "pitpe-37-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Youngohm%20top%20songs"
-      },
-      {
-        "id": "pitpe-37-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Youngohm%20top%20songs"
+        "url": "https://open.spotify.com/search/Youngohm%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Youngohm%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1674,43 +800,18 @@ const starterArtists = [
     "name": "Nine Vicious",
     "tag": "USA",
     "genre": "RAGE · TRAP",
-    "image": "https://ui-avatars.com/api/?name=Nine%20Vicious&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Nine%20Vicious&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Nine Vicious is an artist associated with the rage · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-38-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-38-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Nine%20Vicious%20top%20songs"
-      },
-      {
-        "id": "pitpe-38-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Nine%20Vicious%20top%20songs"
-      },
-      {
-        "id": "pitpe-38-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Nine%20Vicious%20top%20songs"
-      },
-      {
-        "id": "pitpe-38-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Nine%20Vicious%20top%20songs"
-      },
-      {
-        "id": "pitpe-38-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Nine%20Vicious%20top%20songs"
+        "url": "https://open.spotify.com/search/Nine%20Vicious%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Nine%20Vicious%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1719,43 +820,18 @@ const starterArtists = [
     "name": "Tony Shhnow",
     "tag": "USA",
     "genre": "PLUGGNB · CLOUD RAP",
-    "image": "https://ui-avatars.com/api/?name=Tony%20Shhnow&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Tony%20Shhnow&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Tony Shhnow is an artist associated with the pluggnb · cloud rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-39-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-39-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Tony%20Shhnow%20top%20songs"
-      },
-      {
-        "id": "pitpe-39-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Tony%20Shhnow%20top%20songs"
-      },
-      {
-        "id": "pitpe-39-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Tony%20Shhnow%20top%20songs"
-      },
-      {
-        "id": "pitpe-39-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Tony%20Shhnow%20top%20songs"
-      },
-      {
-        "id": "pitpe-39-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Tony%20Shhnow%20top%20songs"
+        "url": "https://open.spotify.com/search/Tony%20Shhnow%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Tony%20Shhnow%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1764,43 +840,18 @@ const starterArtists = [
     "name": "Diorvsyou",
     "tag": "USA",
     "genre": "ALTERNATIVE HIP-HOP",
-    "image": "https://ui-avatars.com/api/?name=Diorvsyou&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Diorvsyou&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Diorvsyou is an artist associated with the alternative hip-hop scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-40-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-40-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Diorvsyou%20top%20songs"
-      },
-      {
-        "id": "pitpe-40-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Diorvsyou%20top%20songs"
-      },
-      {
-        "id": "pitpe-40-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Diorvsyou%20top%20songs"
-      },
-      {
-        "id": "pitpe-40-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Diorvsyou%20top%20songs"
-      },
-      {
-        "id": "pitpe-40-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Diorvsyou%20top%20songs"
+        "url": "https://open.spotify.com/search/Diorvsyou%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Diorvsyou%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1809,43 +860,18 @@ const starterArtists = [
     "name": "King Von",
     "tag": "USA",
     "genre": "DRILL · STREET RAP",
-    "image": "https://ui-avatars.com/api/?name=King%20Von&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=King%20Von&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "King Von is an artist associated with the drill · street rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-41-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-41-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/King%20Von%20top%20songs"
-      },
-      {
-        "id": "pitpe-41-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/King%20Von%20top%20songs"
-      },
-      {
-        "id": "pitpe-41-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/King%20Von%20top%20songs"
-      },
-      {
-        "id": "pitpe-41-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/King%20Von%20top%20songs"
-      },
-      {
-        "id": "pitpe-41-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/King%20Von%20top%20songs"
+        "url": "https://open.spotify.com/search/King%20Von%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=King%20Von%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1854,43 +880,18 @@ const starterArtists = [
     "name": "Foolio",
     "tag": "USA",
     "genre": "CLOUD RAP · EXPERIMENTAL",
-    "image": "https://ui-avatars.com/api/?name=Foolio&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Foolio&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Foolio is an artist associated with the cloud rap · experimental scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-42-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-42-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Foolio%20top%20songs"
-      },
-      {
-        "id": "pitpe-42-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Foolio%20top%20songs"
-      },
-      {
-        "id": "pitpe-42-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Foolio%20top%20songs"
-      },
-      {
-        "id": "pitpe-42-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Foolio%20top%20songs"
-      },
-      {
-        "id": "pitpe-42-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Foolio%20top%20songs"
+        "url": "https://open.spotify.com/search/Foolio%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Foolio%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1899,43 +900,18 @@ const starterArtists = [
     "name": "YNW Melly",
     "tag": "USA",
     "genre": "UNDERGROUND RAP · TRAP",
-    "image": "https://ui-avatars.com/api/?name=YNW%20Melly&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=YNW%20Melly&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "YNW Melly is an artist associated with the underground rap · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-43-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-43-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/YNW%20Melly%20top%20songs"
-      },
-      {
-        "id": "pitpe-43-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/YNW%20Melly%20top%20songs"
-      },
-      {
-        "id": "pitpe-43-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/YNW%20Melly%20top%20songs"
-      },
-      {
-        "id": "pitpe-43-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/YNW%20Melly%20top%20songs"
-      },
-      {
-        "id": "pitpe-43-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/YNW%20Melly%20top%20songs"
+        "url": "https://open.spotify.com/search/YNW%20Melly%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=YNW%20Melly%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1944,43 +920,18 @@ const starterArtists = [
     "name": "Lil Loaded",
     "tag": "USA",
     "genre": "RAGE · TRAP",
-    "image": "https://ui-avatars.com/api/?name=Lil%20Loaded&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Lil%20Loaded&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Lil Loaded is an artist associated with the rage · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-44-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-44-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20Loaded%20top%20songs"
-      },
-      {
-        "id": "pitpe-44-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20Loaded%20top%20songs"
-      },
-      {
-        "id": "pitpe-44-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20Loaded%20top%20songs"
-      },
-      {
-        "id": "pitpe-44-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20Loaded%20top%20songs"
-      },
-      {
-        "id": "pitpe-44-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20Loaded%20top%20songs"
+        "url": "https://open.spotify.com/search/Lil%20Loaded%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Lil%20Loaded%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -1989,43 +940,18 @@ const starterArtists = [
     "name": "Polo Perks",
     "tag": "USA",
     "genre": "PLUGGNB · CLOUD RAP",
-    "image": "https://ui-avatars.com/api/?name=Polo%20Perks&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Polo%20Perks&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Polo Perks is an artist associated with the pluggnb · cloud rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-45-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-45-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Polo%20Perks%20top%20songs"
-      },
-      {
-        "id": "pitpe-45-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Polo%20Perks%20top%20songs"
-      },
-      {
-        "id": "pitpe-45-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Polo%20Perks%20top%20songs"
-      },
-      {
-        "id": "pitpe-45-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Polo%20Perks%20top%20songs"
-      },
-      {
-        "id": "pitpe-45-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Polo%20Perks%20top%20songs"
+        "url": "https://open.spotify.com/search/Polo%20Perks%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Polo%20Perks%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -2034,43 +960,18 @@ const starterArtists = [
     "name": "BabyTron",
     "tag": "USA",
     "genre": "ALTERNATIVE HIP-HOP",
-    "image": "https://ui-avatars.com/api/?name=BabyTron&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=BabyTron&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "BabyTron is an artist associated with the alternative hip-hop scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-46-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-46-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/BabyTron%20top%20songs"
-      },
-      {
-        "id": "pitpe-46-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/BabyTron%20top%20songs"
-      },
-      {
-        "id": "pitpe-46-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/BabyTron%20top%20songs"
-      },
-      {
-        "id": "pitpe-46-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/BabyTron%20top%20songs"
-      },
-      {
-        "id": "pitpe-46-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/BabyTron%20top%20songs"
+        "url": "https://open.spotify.com/search/BabyTron%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=BabyTron%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -2079,43 +980,18 @@ const starterArtists = [
     "name": "Veeze",
     "tag": "USA",
     "genre": "DRILL · STREET RAP",
-    "image": "https://ui-avatars.com/api/?name=Veeze&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Veeze&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Veeze is an artist associated with the drill · street rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-47-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-47-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Veeze%20top%20songs"
-      },
-      {
-        "id": "pitpe-47-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Veeze%20top%20songs"
-      },
-      {
-        "id": "pitpe-47-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Veeze%20top%20songs"
-      },
-      {
-        "id": "pitpe-47-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Veeze%20top%20songs"
-      },
-      {
-        "id": "pitpe-47-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Veeze%20top%20songs"
+        "url": "https://open.spotify.com/search/Veeze%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Veeze%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -2124,43 +1000,18 @@ const starterArtists = [
     "name": "Sada Baby",
     "tag": "USA",
     "genre": "CLOUD RAP · EXPERIMENTAL",
-    "image": "https://ui-avatars.com/api/?name=Sada%20Baby&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Sada%20Baby&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Sada Baby is an artist associated with the cloud rap · experimental scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-48-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-48-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Sada%20Baby%20top%20songs"
-      },
-      {
-        "id": "pitpe-48-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Sada%20Baby%20top%20songs"
-      },
-      {
-        "id": "pitpe-48-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Sada%20Baby%20top%20songs"
-      },
-      {
-        "id": "pitpe-48-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Sada%20Baby%20top%20songs"
-      },
-      {
-        "id": "pitpe-48-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Sada%20Baby%20top%20songs"
+        "url": "https://open.spotify.com/search/Sada%20Baby%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Sada%20Baby%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -2169,43 +1020,18 @@ const starterArtists = [
     "name": "VonOff1700",
     "tag": "USA",
     "genre": "UNDERGROUND RAP · TRAP",
-    "image": "https://ui-avatars.com/api/?name=VonOff1700&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=VonOff1700&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "VonOff1700 is an artist associated with the underground rap · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-49-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-49-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/VonOff1700%20top%20songs"
-      },
-      {
-        "id": "pitpe-49-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/VonOff1700%20top%20songs"
-      },
-      {
-        "id": "pitpe-49-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/VonOff1700%20top%20songs"
-      },
-      {
-        "id": "pitpe-49-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/VonOff1700%20top%20songs"
-      },
-      {
-        "id": "pitpe-49-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/VonOff1700%20top%20songs"
+        "url": "https://open.spotify.com/search/VonOff1700%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=VonOff1700%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -2214,43 +1040,18 @@ const starterArtists = [
     "name": "Nino Paid",
     "tag": "USA",
     "genre": "RAGE · TRAP",
-    "image": "https://ui-avatars.com/api/?name=Nino%20Paid&background=111111&color=eeeeee&size=512&bold=true",
+    "image": "https://ui-avatars.com/api/?name=Nino%20Paid&background=111111&color=eeeeee&size=512&bold=true",,
+    "photoLookup": true
     "bio": "Nino Paid is an artist associated with the rage · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-50-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-50-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Nino%20Paid%20top%20songs"
-      },
-      {
-        "id": "pitpe-50-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Nino%20Paid%20top%20songs"
-      },
-      {
-        "id": "pitpe-50-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Nino%20Paid%20top%20songs"
-      },
-      {
-        "id": "pitpe-50-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Nino%20Paid%20top%20songs"
-      },
-      {
-        "id": "pitpe-50-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Nino%20Paid%20top%20songs"
+        "url": "https://open.spotify.com/search/Nino%20Paid%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Nino%20Paid%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -2263,39 +1064,13 @@ const starterArtists = [
     "bio": "Juice WRLD is an artist associated with the pluggnb · cloud rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-51-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-51-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Juice%20WRLD%20top%20songs"
-      },
-      {
-        "id": "pitpe-51-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Juice%20WRLD%20top%20songs"
-      },
-      {
-        "id": "pitpe-51-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Juice%20WRLD%20top%20songs"
-      },
-      {
-        "id": "pitpe-51-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Juice%20WRLD%20top%20songs"
-      },
-      {
-        "id": "pitpe-51-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Juice%20WRLD%20top%20songs"
+        "url": "https://open.spotify.com/search/Juice%20WRLD%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Juice%20WRLD%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -2308,39 +1083,13 @@ const starterArtists = [
     "bio": "XXXTENTACION is an artist associated with the alternative hip-hop scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-52-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-52-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/XXXTENTACION%20top%20songs"
-      },
-      {
-        "id": "pitpe-52-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/XXXTENTACION%20top%20songs"
-      },
-      {
-        "id": "pitpe-52-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/XXXTENTACION%20top%20songs"
-      },
-      {
-        "id": "pitpe-52-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/XXXTENTACION%20top%20songs"
-      },
-      {
-        "id": "pitpe-52-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/XXXTENTACION%20top%20songs"
+        "url": "https://open.spotify.com/search/XXXTENTACION%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=XXXTENTACION%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -2353,39 +1102,13 @@ const starterArtists = [
     "bio": "Lil Peep is an artist associated with the drill · street rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-53-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-53-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20Peep%20top%20songs"
-      },
-      {
-        "id": "pitpe-53-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20Peep%20top%20songs"
-      },
-      {
-        "id": "pitpe-53-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20Peep%20top%20songs"
-      },
-      {
-        "id": "pitpe-53-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20Peep%20top%20songs"
-      },
-      {
-        "id": "pitpe-53-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20Peep%20top%20songs"
+        "url": "https://open.spotify.com/search/Lil%20Peep%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Lil%20Peep%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -2398,39 +1121,49 @@ const starterArtists = [
     "bio": "Trippie Redd is an artist associated with the cloud rap · experimental scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-54-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-54-verified-1",
+        "title": "Fuck Love",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Trippie%20Redd%20top%20songs"
+        "url": "https://open.spotify.com/search/Trippie%20Redd%20Fuck%20Love",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Trippie%20Redd%20Fuck%20Love",
+        "verified": true
       },
       {
-        "id": "pitpe-54-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-54-verified-2",
+        "title": "Miss The Rage",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Trippie%20Redd%20top%20songs"
+        "url": "https://open.spotify.com/search/Trippie%20Redd%20Miss%20The%20Rage",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Trippie%20Redd%20Miss%20The%20Rage",
+        "verified": true
       },
       {
-        "id": "pitpe-54-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-54-verified-3",
+        "title": "Taking A Walk",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Trippie%20Redd%20top%20songs"
+        "url": "https://open.spotify.com/search/Trippie%20Redd%20Taking%20A%20Walk",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Trippie%20Redd%20Taking%20A%20Walk",
+        "verified": true
       },
       {
-        "id": "pitpe-54-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-54-verified-4",
+        "title": "Dark Knight Dummo (feat. Travis Scott)",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Trippie%20Redd%20top%20songs"
+        "url": "https://open.spotify.com/search/Trippie%20Redd%20Dark%20Knight%20Dummo%20%28feat.%20Travis%20Scott%29",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Trippie%20Redd%20Dark%20Knight%20Dummo%20%28feat.%20Travis%20Scott%29",
+        "verified": true
       },
       {
-        "id": "pitpe-54-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-54-verified-5",
+        "title": "1400 / 999 Freestyle (feat. Juice WRLD)",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Trippie%20Redd%20top%20songs"
+        "url": "https://open.spotify.com/search/Trippie%20Redd%201400%20/%20999%20Freestyle%20%28feat.%20Juice%20WRLD%29",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Trippie%20Redd%201400%20/%20999%20Freestyle%20%28feat.%20Juice%20WRLD%29",
+        "verified": true
       }
     ]
   },
@@ -2443,39 +1176,13 @@ const starterArtists = [
     "bio": "Yung Bans is an artist associated with the underground rap · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-55-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-55-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Yung%20Bans%20top%20songs"
-      },
-      {
-        "id": "pitpe-55-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Yung%20Bans%20top%20songs"
-      },
-      {
-        "id": "pitpe-55-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Yung%20Bans%20top%20songs"
-      },
-      {
-        "id": "pitpe-55-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Yung%20Bans%20top%20songs"
-      },
-      {
-        "id": "pitpe-55-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Yung%20Bans%20top%20songs"
+        "url": "https://open.spotify.com/search/Yung%20Bans%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Yung%20Bans%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -2488,39 +1195,13 @@ const starterArtists = [
     "bio": "Lil Tracy is an artist associated with the rage · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-56-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-56-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20Tracy%20top%20songs"
-      },
-      {
-        "id": "pitpe-56-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20Tracy%20top%20songs"
-      },
-      {
-        "id": "pitpe-56-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20Tracy%20top%20songs"
-      },
-      {
-        "id": "pitpe-56-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20Tracy%20top%20songs"
-      },
-      {
-        "id": "pitpe-56-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20Tracy%20top%20songs"
+        "url": "https://open.spotify.com/search/Lil%20Tracy%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Lil%20Tracy%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -2533,39 +1214,13 @@ const starterArtists = [
     "bio": "Wicca Phase Springs Eternal is an artist associated with the pluggnb · cloud rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-57-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-57-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Wicca%20Phase%20Springs%20Eternal%20top%20songs"
-      },
-      {
-        "id": "pitpe-57-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Wicca%20Phase%20Springs%20Eternal%20top%20songs"
-      },
-      {
-        "id": "pitpe-57-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Wicca%20Phase%20Springs%20Eternal%20top%20songs"
-      },
-      {
-        "id": "pitpe-57-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Wicca%20Phase%20Springs%20Eternal%20top%20songs"
-      },
-      {
-        "id": "pitpe-57-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Wicca%20Phase%20Springs%20Eternal%20top%20songs"
+        "url": "https://open.spotify.com/search/Wicca%20Phase%20Springs%20Eternal%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Wicca%20Phase%20Springs%20Eternal%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -2578,39 +1233,13 @@ const starterArtists = [
     "bio": "nothing,nowhere. is an artist associated with the alternative hip-hop scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-58-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-58-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/nothing%2Cnowhere.%20top%20songs"
-      },
-      {
-        "id": "pitpe-58-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/nothing%2Cnowhere.%20top%20songs"
-      },
-      {
-        "id": "pitpe-58-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/nothing%2Cnowhere.%20top%20songs"
-      },
-      {
-        "id": "pitpe-58-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/nothing%2Cnowhere.%20top%20songs"
-      },
-      {
-        "id": "pitpe-58-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/nothing%2Cnowhere.%20top%20songs"
+        "url": "https://open.spotify.com/search/nothing%2Cnowhere.%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=nothing%2Cnowhere.%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -2623,39 +1252,13 @@ const starterArtists = [
     "bio": "Guardin is an artist associated with the drill · street rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-59-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-59-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Guardin%20top%20songs"
-      },
-      {
-        "id": "pitpe-59-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Guardin%20top%20songs"
-      },
-      {
-        "id": "pitpe-59-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Guardin%20top%20songs"
-      },
-      {
-        "id": "pitpe-59-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Guardin%20top%20songs"
-      },
-      {
-        "id": "pitpe-59-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Guardin%20top%20songs"
+        "url": "https://open.spotify.com/search/Guardin%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Guardin%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -2668,39 +1271,13 @@ const starterArtists = [
     "bio": "shinigami is an artist associated with the cloud rap · experimental scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-60-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-60-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/shinigami%20top%20songs"
-      },
-      {
-        "id": "pitpe-60-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/shinigami%20top%20songs"
-      },
-      {
-        "id": "pitpe-60-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/shinigami%20top%20songs"
-      },
-      {
-        "id": "pitpe-60-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/shinigami%20top%20songs"
-      },
-      {
-        "id": "pitpe-60-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/shinigami%20top%20songs"
+        "url": "https://open.spotify.com/search/shinigami%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=shinigami%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -2713,39 +1290,13 @@ const starterArtists = [
     "bio": "Fakemink is an artist associated with the underground rap · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-61-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-61-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Fakemink%20top%20songs"
-      },
-      {
-        "id": "pitpe-61-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Fakemink%20top%20songs"
-      },
-      {
-        "id": "pitpe-61-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Fakemink%20top%20songs"
-      },
-      {
-        "id": "pitpe-61-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Fakemink%20top%20songs"
-      },
-      {
-        "id": "pitpe-61-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Fakemink%20top%20songs"
+        "url": "https://open.spotify.com/search/Fakemink%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Fakemink%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -2758,39 +1309,13 @@ const starterArtists = [
     "bio": "EsDeeKid is an artist associated with the rage · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-62-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-62-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/EsDeeKid%20top%20songs"
-      },
-      {
-        "id": "pitpe-62-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/EsDeeKid%20top%20songs"
-      },
-      {
-        "id": "pitpe-62-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/EsDeeKid%20top%20songs"
-      },
-      {
-        "id": "pitpe-62-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/EsDeeKid%20top%20songs"
-      },
-      {
-        "id": "pitpe-62-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/EsDeeKid%20top%20songs"
+        "url": "https://open.spotify.com/search/EsDeeKid%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=EsDeeKid%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -2803,39 +1328,13 @@ const starterArtists = [
     "bio": "Lancey Foux is an artist associated with the pluggnb · cloud rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-63-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-63-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Lancey%20Foux%20top%20songs"
-      },
-      {
-        "id": "pitpe-63-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lancey%20Foux%20top%20songs"
-      },
-      {
-        "id": "pitpe-63-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lancey%20Foux%20top%20songs"
-      },
-      {
-        "id": "pitpe-63-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lancey%20Foux%20top%20songs"
-      },
-      {
-        "id": "pitpe-63-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lancey%20Foux%20top%20songs"
+        "url": "https://open.spotify.com/search/Lancey%20Foux%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Lancey%20Foux%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -2848,39 +1347,13 @@ const starterArtists = [
     "bio": "FIMIGUERRERO is an artist associated with the alternative hip-hop scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-64-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-64-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/FIMIGUERRERO%20top%20songs"
-      },
-      {
-        "id": "pitpe-64-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/FIMIGUERRERO%20top%20songs"
-      },
-      {
-        "id": "pitpe-64-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/FIMIGUERRERO%20top%20songs"
-      },
-      {
-        "id": "pitpe-64-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/FIMIGUERRERO%20top%20songs"
-      },
-      {
-        "id": "pitpe-64-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/FIMIGUERRERO%20top%20songs"
+        "url": "https://open.spotify.com/search/FIMIGUERRERO%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=FIMIGUERRERO%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -2893,39 +1366,13 @@ const starterArtists = [
     "bio": "Rico Ace is an artist associated with the drill · street rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-65-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-65-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Rico%20Ace%20top%20songs"
-      },
-      {
-        "id": "pitpe-65-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Rico%20Ace%20top%20songs"
-      },
-      {
-        "id": "pitpe-65-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Rico%20Ace%20top%20songs"
-      },
-      {
-        "id": "pitpe-65-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Rico%20Ace%20top%20songs"
-      },
-      {
-        "id": "pitpe-65-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Rico%20Ace%20top%20songs"
+        "url": "https://open.spotify.com/search/Rico%20Ace%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Rico%20Ace%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -2938,39 +1385,13 @@ const starterArtists = [
     "bio": "Jim Legxacy is an artist associated with the cloud rap · experimental scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-66-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-66-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Jim%20Legxacy%20top%20songs"
-      },
-      {
-        "id": "pitpe-66-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Jim%20Legxacy%20top%20songs"
-      },
-      {
-        "id": "pitpe-66-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Jim%20Legxacy%20top%20songs"
-      },
-      {
-        "id": "pitpe-66-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Jim%20Legxacy%20top%20songs"
-      },
-      {
-        "id": "pitpe-66-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Jim%20Legxacy%20top%20songs"
+        "url": "https://open.spotify.com/search/Jim%20Legxacy%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Jim%20Legxacy%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -2983,39 +1404,49 @@ const starterArtists = [
     "bio": "Yung Lean is an artist associated with the underground rap · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-67-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-67-verified-1",
+        "title": "Ginseng Strip 2002",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Yung%20Lean%20top%20songs"
+        "url": "https://open.spotify.com/search/Yung%20Lean%20Ginseng%20Strip%202002",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Yung%20Lean%20Ginseng%20Strip%202002",
+        "verified": true
       },
       {
-        "id": "pitpe-67-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-67-verified-2",
+        "title": "STORM II",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Yung%20Lean%20top%20songs"
+        "url": "https://open.spotify.com/search/Yung%20Lean%20STORM%20II",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Yung%20Lean%20STORM%20II",
+        "verified": true
       },
       {
-        "id": "pitpe-67-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-67-verified-3",
+        "title": "Kyoto",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Yung%20Lean%20top%20songs"
+        "url": "https://open.spotify.com/search/Yung%20Lean%20Kyoto",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Yung%20Lean%20Kyoto",
+        "verified": true
       },
       {
-        "id": "pitpe-67-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-67-verified-4",
+        "title": "Agony",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Yung%20Lean%20top%20songs"
+        "url": "https://open.spotify.com/search/Yung%20Lean%20Agony",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Yung%20Lean%20Agony",
+        "verified": true
       },
       {
-        "id": "pitpe-67-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-67-verified-5",
+        "title": "PARASAIL (feat. Yung Lean & Dave Chappelle)",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Yung%20Lean%20top%20songs"
+        "url": "https://open.spotify.com/search/Yung%20Lean%20PARASAIL%20%28feat.%20Yung%20Lean%20%26%20Dave%20Chappelle%29",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Yung%20Lean%20PARASAIL%20%28feat.%20Yung%20Lean%20%26%20Dave%20Chappelle%29",
+        "verified": true
       }
     ]
   },
@@ -3028,39 +1459,49 @@ const starterArtists = [
     "bio": "Bladee is an artist associated with the rage · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-68-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-68-verified-1",
+        "title": "Be Nice 2 Me",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Bladee%20top%20songs"
+        "url": "https://open.spotify.com/search/Bladee%20Be%20Nice%202%20Me",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Bladee%20Be%20Nice%202%20Me",
+        "verified": true
       },
       {
-        "id": "pitpe-68-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-68-verified-2",
+        "title": "Girls Just Want to Have Fun",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Bladee%20top%20songs"
+        "url": "https://open.spotify.com/search/Bladee%20Girls%20Just%20Want%20to%20Have%20Fun",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Bladee%20Girls%20Just%20Want%20to%20Have%20Fun",
+        "verified": true
       },
       {
-        "id": "pitpe-68-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-68-verified-3",
+        "title": "Western Union",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Bladee%20top%20songs"
+        "url": "https://open.spotify.com/search/Bladee%20Western%20Union",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Bladee%20Western%20Union",
+        "verified": true
       },
       {
-        "id": "pitpe-68-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-68-verified-4",
+        "title": "Hennessy & Sailor Moon",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Bladee%20top%20songs"
+        "url": "https://open.spotify.com/search/Bladee%20Hennessy%20%26%20Sailor%20Moon",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Bladee%20Hennessy%20%26%20Sailor%20Moon",
+        "verified": true
       },
       {
-        "id": "pitpe-68-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-68-verified-5",
+        "title": "Reality Surf",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Bladee%20top%20songs"
+        "url": "https://open.spotify.com/search/Bladee%20Reality%20Surf",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Bladee%20Reality%20Surf",
+        "verified": true
       }
     ]
   },
@@ -3073,39 +1514,49 @@ const starterArtists = [
     "bio": "Ecco2k is an artist associated with the pluggnb · cloud rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-69-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-69-verified-1",
+        "title": "Girls Just Want to Have Fun",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Ecco2k%20top%20songs"
+        "url": "https://open.spotify.com/search/Ecco2k%20Girls%20Just%20Want%20to%20Have%20Fun",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Ecco2k%20Girls%20Just%20Want%20to%20Have%20Fun",
+        "verified": true
       },
       {
-        "id": "pitpe-69-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-69-verified-2",
+        "title": "Western Union",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Ecco2k%20top%20songs"
+        "url": "https://open.spotify.com/search/Ecco2k%20Western%20Union",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Ecco2k%20Western%20Union",
+        "verified": true
       },
       {
-        "id": "pitpe-69-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-69-verified-3",
+        "title": "Peroxide",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Ecco2k%20top%20songs"
+        "url": "https://open.spotify.com/search/Ecco2k%20Peroxide",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Ecco2k%20Peroxide",
+        "verified": true
       },
       {
-        "id": "pitpe-69-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-69-verified-4",
+        "title": "Obedient",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Ecco2k%20top%20songs"
+        "url": "https://open.spotify.com/search/Ecco2k%20Obedient",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Ecco2k%20Obedient",
+        "verified": true
       },
       {
-        "id": "pitpe-69-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-69-verified-5",
+        "title": "The Flag is Raised",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Ecco2k%20top%20songs"
+        "url": "https://open.spotify.com/search/Ecco2k%20The%20Flag%20is%20Raised",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Ecco2k%20The%20Flag%20is%20Raised",
+        "verified": true
       }
     ]
   },
@@ -3118,39 +1569,49 @@ const starterArtists = [
     "bio": "Thaiboy Digital is an artist associated with the alternative hip-hop scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-70-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-70-verified-1",
+        "title": "Western Union",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Thaiboy%20Digital%20top%20songs"
+        "url": "https://open.spotify.com/search/Thaiboy%20Digital%20Western%20Union",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Thaiboy%20Digital%20Western%20Union",
+        "verified": true
       },
       {
-        "id": "pitpe-70-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-70-verified-2",
+        "title": "Side by Side",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Thaiboy%20Digital%20top%20songs"
+        "url": "https://open.spotify.com/search/Thaiboy%20Digital%20Side%20by%20Side",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Thaiboy%20Digital%20Side%20by%20Side",
+        "verified": true
       },
       {
-        "id": "pitpe-70-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-70-verified-3",
+        "title": "Diamonds",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Thaiboy%20Digital%20top%20songs"
+        "url": "https://open.spotify.com/search/Thaiboy%20Digital%20Diamonds",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Thaiboy%20Digital%20Diamonds",
+        "verified": true
       },
       {
-        "id": "pitpe-70-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-70-verified-4",
+        "title": "Victim",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Thaiboy%20Digital%20top%20songs"
+        "url": "https://open.spotify.com/search/Thaiboy%20Digital%20Victim",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Thaiboy%20Digital%20Victim",
+        "verified": true
       },
       {
-        "id": "pitpe-70-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-70-verified-5",
+        "title": "1:1",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Thaiboy%20Digital%20top%20songs"
+        "url": "https://open.spotify.com/search/Thaiboy%20Digital%201%3A1",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Thaiboy%20Digital%201%3A1",
+        "verified": true
       }
     ]
   },
@@ -3163,39 +1624,13 @@ const starterArtists = [
     "bio": "Niko B is an artist associated with the drill · street rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-71-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-71-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Niko%20B%20top%20songs"
-      },
-      {
-        "id": "pitpe-71-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Niko%20B%20top%20songs"
-      },
-      {
-        "id": "pitpe-71-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Niko%20B%20top%20songs"
-      },
-      {
-        "id": "pitpe-71-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Niko%20B%20top%20songs"
-      },
-      {
-        "id": "pitpe-71-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Niko%20B%20top%20songs"
+        "url": "https://open.spotify.com/search/Niko%20B%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Niko%20B%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -3208,39 +1643,13 @@ const starterArtists = [
     "bio": "Skaiwater is an artist associated with the cloud rap · experimental scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-72-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-72-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Skaiwater%20top%20songs"
-      },
-      {
-        "id": "pitpe-72-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Skaiwater%20top%20songs"
-      },
-      {
-        "id": "pitpe-72-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Skaiwater%20top%20songs"
-      },
-      {
-        "id": "pitpe-72-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Skaiwater%20top%20songs"
-      },
-      {
-        "id": "pitpe-72-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Skaiwater%20top%20songs"
+        "url": "https://open.spotify.com/search/Skaiwater%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Skaiwater%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -3253,39 +1662,13 @@ const starterArtists = [
     "bio": "Feng is an artist associated with the underground rap · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-73-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-73-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Feng%20top%20songs"
-      },
-      {
-        "id": "pitpe-73-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Feng%20top%20songs"
-      },
-      {
-        "id": "pitpe-73-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Feng%20top%20songs"
-      },
-      {
-        "id": "pitpe-73-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Feng%20top%20songs"
-      },
-      {
-        "id": "pitpe-73-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Feng%20top%20songs"
+        "url": "https://open.spotify.com/search/Feng%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Feng%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -3298,39 +1681,13 @@ const starterArtists = [
     "bio": "BXKS is an artist associated with the rage · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-74-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-74-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/BXKS%20top%20songs"
-      },
-      {
-        "id": "pitpe-74-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/BXKS%20top%20songs"
-      },
-      {
-        "id": "pitpe-74-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/BXKS%20top%20songs"
-      },
-      {
-        "id": "pitpe-74-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/BXKS%20top%20songs"
-      },
-      {
-        "id": "pitpe-74-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/BXKS%20top%20songs"
+        "url": "https://open.spotify.com/search/BXKS%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=BXKS%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -3343,39 +1700,13 @@ const starterArtists = [
     "bio": "Chy Cartier is an artist associated with the pluggnb · cloud rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-75-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-75-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Chy%20Cartier%20top%20songs"
-      },
-      {
-        "id": "pitpe-75-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Chy%20Cartier%20top%20songs"
-      },
-      {
-        "id": "pitpe-75-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Chy%20Cartier%20top%20songs"
-      },
-      {
-        "id": "pitpe-75-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Chy%20Cartier%20top%20songs"
-      },
-      {
-        "id": "pitpe-75-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Chy%20Cartier%20top%20songs"
+        "url": "https://open.spotify.com/search/Chy%20Cartier%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Chy%20Cartier%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -3388,39 +1719,13 @@ const starterArtists = [
     "bio": "Len Lucci is an artist associated with the alternative hip-hop scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-76-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-76-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Len%20Lucci%20top%20songs"
-      },
-      {
-        "id": "pitpe-76-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Len%20Lucci%20top%20songs"
-      },
-      {
-        "id": "pitpe-76-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Len%20Lucci%20top%20songs"
-      },
-      {
-        "id": "pitpe-76-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Len%20Lucci%20top%20songs"
-      },
-      {
-        "id": "pitpe-76-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Len%20Lucci%20top%20songs"
+        "url": "https://open.spotify.com/search/Len%20Lucci%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Len%20Lucci%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -3433,39 +1738,13 @@ const starterArtists = [
     "bio": "Phreshboyswag is an artist associated with the drill · street rap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-77-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-77-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Phreshboyswag%20top%20songs"
-      },
-      {
-        "id": "pitpe-77-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Phreshboyswag%20top%20songs"
-      },
-      {
-        "id": "pitpe-77-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Phreshboyswag%20top%20songs"
-      },
-      {
-        "id": "pitpe-77-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Phreshboyswag%20top%20songs"
-      },
-      {
-        "id": "pitpe-77-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Phreshboyswag%20top%20songs"
+        "url": "https://open.spotify.com/search/Phreshboyswag%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Phreshboyswag%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -3478,39 +1757,13 @@ const starterArtists = [
     "bio": "Jawnino is an artist associated with the cloud rap · experimental scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-78-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-78-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Jawnino%20top%20songs"
-      },
-      {
-        "id": "pitpe-78-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Jawnino%20top%20songs"
-      },
-      {
-        "id": "pitpe-78-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Jawnino%20top%20songs"
-      },
-      {
-        "id": "pitpe-78-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Jawnino%20top%20songs"
-      },
-      {
-        "id": "pitpe-78-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Jawnino%20top%20songs"
+        "url": "https://open.spotify.com/search/Jawnino%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Jawnino%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -3523,39 +1776,13 @@ const starterArtists = [
     "bio": "Young Eman is an artist associated with the underground rap · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-79-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-79-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Young%20Eman%20top%20songs"
-      },
-      {
-        "id": "pitpe-79-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Young%20Eman%20top%20songs"
-      },
-      {
-        "id": "pitpe-79-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Young%20Eman%20top%20songs"
-      },
-      {
-        "id": "pitpe-79-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Young%20Eman%20top%20songs"
-      },
-      {
-        "id": "pitpe-79-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Young%20Eman%20top%20songs"
+        "url": "https://open.spotify.com/search/Young%20Eman%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Young%20Eman%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -3568,39 +1795,13 @@ const starterArtists = [
     "bio": "Wraith9 is an artist associated with the rage · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-80-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-80-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Wraith9%20top%20songs"
-      },
-      {
-        "id": "pitpe-80-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Wraith9%20top%20songs"
-      },
-      {
-        "id": "pitpe-80-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Wraith9%20top%20songs"
-      },
-      {
-        "id": "pitpe-80-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Wraith9%20top%20songs"
-      },
-      {
-        "id": "pitpe-80-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Wraith9%20top%20songs"
+        "url": "https://open.spotify.com/search/Wraith9%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Wraith9%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -3613,39 +1814,13 @@ const starterArtists = [
     "bio": "Bktherula is an artist associated with the underground rap · alternative scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-81-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-81-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Bktherula%20top%20songs"
-      },
-      {
-        "id": "pitpe-81-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Bktherula%20top%20songs"
-      },
-      {
-        "id": "pitpe-81-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Bktherula%20top%20songs"
-      },
-      {
-        "id": "pitpe-81-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Bktherula%20top%20songs"
-      },
-      {
-        "id": "pitpe-81-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Bktherula%20top%20songs"
+        "url": "https://open.spotify.com/search/Bktherula%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Bktherula%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -3658,39 +1833,13 @@ const starterArtists = [
     "bio": "Molly Santana is an artist associated with the underground rap · alternative scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-82-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-82-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Molly%20Santana%20top%20songs"
-      },
-      {
-        "id": "pitpe-82-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Molly%20Santana%20top%20songs"
-      },
-      {
-        "id": "pitpe-82-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Molly%20Santana%20top%20songs"
-      },
-      {
-        "id": "pitpe-82-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Molly%20Santana%20top%20songs"
-      },
-      {
-        "id": "pitpe-82-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Molly%20Santana%20top%20songs"
+        "url": "https://open.spotify.com/search/Molly%20Santana%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Molly%20Santana%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -3703,39 +1852,13 @@ const starterArtists = [
     "bio": "Babyxsosa is an artist associated with the underground rap · alternative scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-83-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-83-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Babyxsosa%20top%20songs"
-      },
-      {
-        "id": "pitpe-83-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Babyxsosa%20top%20songs"
-      },
-      {
-        "id": "pitpe-83-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Babyxsosa%20top%20songs"
-      },
-      {
-        "id": "pitpe-83-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Babyxsosa%20top%20songs"
-      },
-      {
-        "id": "pitpe-83-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Babyxsosa%20top%20songs"
+        "url": "https://open.spotify.com/search/Babyxsosa%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Babyxsosa%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -3748,39 +1871,13 @@ const starterArtists = [
     "bio": "Karrahbooo is an artist associated with the underground rap · alternative scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-84-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-84-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Karrahbooo%20top%20songs"
-      },
-      {
-        "id": "pitpe-84-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Karrahbooo%20top%20songs"
-      },
-      {
-        "id": "pitpe-84-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Karrahbooo%20top%20songs"
-      },
-      {
-        "id": "pitpe-84-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Karrahbooo%20top%20songs"
-      },
-      {
-        "id": "pitpe-84-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Karrahbooo%20top%20songs"
+        "url": "https://open.spotify.com/search/Karrahbooo%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Karrahbooo%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -3793,39 +1890,13 @@ const starterArtists = [
     "bio": "TiaCorine is an artist associated with the underground rap · alternative scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-85-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-85-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/TiaCorine%20top%20songs"
-      },
-      {
-        "id": "pitpe-85-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/TiaCorine%20top%20songs"
-      },
-      {
-        "id": "pitpe-85-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/TiaCorine%20top%20songs"
-      },
-      {
-        "id": "pitpe-85-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/TiaCorine%20top%20songs"
-      },
-      {
-        "id": "pitpe-85-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/TiaCorine%20top%20songs"
+        "url": "https://open.spotify.com/search/TiaCorine%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=TiaCorine%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -3838,39 +1909,49 @@ const starterArtists = [
     "bio": "Rico Nasty is an artist associated with the underground rap · alternative scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-86-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-86-verified-1",
+        "title": "Tia Tamera (feat. Rico Nasty)",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Rico%20Nasty%20top%20songs"
+        "url": "https://open.spotify.com/search/Rico%20Nasty%20Tia%20Tamera%20%28feat.%20Rico%20Nasty%29",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Rico%20Nasty%20Tia%20Tamera%20%28feat.%20Rico%20Nasty%29",
+        "verified": true
       },
       {
-        "id": "pitpe-86-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-86-verified-2",
+        "title": "SHOOTING STAR - BARS REMIXX (feat. Rico Nasty)",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Rico%20Nasty%20top%20songs"
+        "url": "https://open.spotify.com/search/Rico%20Nasty%20SHOOTING%20STAR%20-%20BARS%20REMIXX%20%28feat.%20Rico%20Nasty%29",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Rico%20Nasty%20SHOOTING%20STAR%20-%20BARS%20REMIXX%20%28feat.%20Rico%20Nasty%29",
+        "verified": true
       },
       {
-        "id": "pitpe-86-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-86-verified-3",
+        "title": "Smack A Bitch",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Rico%20Nasty%20top%20songs"
+        "url": "https://open.spotify.com/search/Rico%20Nasty%20Smack%20A%20Bitch",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Rico%20Nasty%20Smack%20A%20Bitch",
+        "verified": true
       },
       {
-        "id": "pitpe-86-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-86-verified-4",
+        "title": "¡aquí yo mando!",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Rico%20Nasty%20top%20songs"
+        "url": "https://open.spotify.com/search/Rico%20Nasty%20%C2%A1aqu%C3%AD%20yo%20mando%21",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Rico%20Nasty%20%C2%A1aqu%C3%AD%20yo%20mando%21",
+        "verified": true
       },
       {
-        "id": "pitpe-86-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-86-verified-5",
+        "title": "Pussy Poppin (I Don’t Really Talk Like This)",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Rico%20Nasty%20top%20songs"
+        "url": "https://open.spotify.com/search/Rico%20Nasty%20Pussy%20Poppin%20%28I%20Don%E2%80%99t%20Really%20Talk%20Like%20This%29",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Rico%20Nasty%20Pussy%20Poppin%20%28I%20Don%E2%80%99t%20Really%20Talk%20Like%20This%29",
+        "verified": true
       }
     ]
   },
@@ -3883,39 +1964,13 @@ const starterArtists = [
     "bio": "Flo Milli is an artist associated with the underground rap · alternative scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-87-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-87-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Flo%20Milli%20top%20songs"
-      },
-      {
-        "id": "pitpe-87-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Flo%20Milli%20top%20songs"
-      },
-      {
-        "id": "pitpe-87-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Flo%20Milli%20top%20songs"
-      },
-      {
-        "id": "pitpe-87-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Flo%20Milli%20top%20songs"
-      },
-      {
-        "id": "pitpe-87-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Flo%20Milli%20top%20songs"
+        "url": "https://open.spotify.com/search/Flo%20Milli%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Flo%20Milli%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -3928,39 +1983,13 @@ const starterArtists = [
     "bio": "Ayesha Erotica is an artist associated with the underground rap · alternative scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-88-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-88-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Ayesha%20Erotica%20top%20songs"
-      },
-      {
-        "id": "pitpe-88-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Ayesha%20Erotica%20top%20songs"
-      },
-      {
-        "id": "pitpe-88-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Ayesha%20Erotica%20top%20songs"
-      },
-      {
-        "id": "pitpe-88-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Ayesha%20Erotica%20top%20songs"
-      },
-      {
-        "id": "pitpe-88-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Ayesha%20Erotica%20top%20songs"
+        "url": "https://open.spotify.com/search/Ayesha%20Erotica%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Ayesha%20Erotica%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -3973,39 +2002,13 @@ const starterArtists = [
     "bio": "Che Noir is an artist associated with the underground rap · alternative scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-89-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-89-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Che%20Noir%20top%20songs"
-      },
-      {
-        "id": "pitpe-89-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Che%20Noir%20top%20songs"
-      },
-      {
-        "id": "pitpe-89-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Che%20Noir%20top%20songs"
-      },
-      {
-        "id": "pitpe-89-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Che%20Noir%20top%20songs"
-      },
-      {
-        "id": "pitpe-89-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Che%20Noir%20top%20songs"
+        "url": "https://open.spotify.com/search/Che%20Noir%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Che%20Noir%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -4018,39 +2021,13 @@ const starterArtists = [
     "bio": "Sa-Roc is an artist associated with the underground rap · alternative scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-90-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-90-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Sa-Roc%20top%20songs"
-      },
-      {
-        "id": "pitpe-90-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Sa-Roc%20top%20songs"
-      },
-      {
-        "id": "pitpe-90-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Sa-Roc%20top%20songs"
-      },
-      {
-        "id": "pitpe-90-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Sa-Roc%20top%20songs"
-      },
-      {
-        "id": "pitpe-90-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Sa-Roc%20top%20songs"
+        "url": "https://open.spotify.com/search/Sa-Roc%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Sa-Roc%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -4063,39 +2040,13 @@ const starterArtists = [
     "bio": "Moor Mother is an artist associated with the underground rap · alternative scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-91-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-91-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Moor%20Mother%20top%20songs"
-      },
-      {
-        "id": "pitpe-91-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Moor%20Mother%20top%20songs"
-      },
-      {
-        "id": "pitpe-91-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Moor%20Mother%20top%20songs"
-      },
-      {
-        "id": "pitpe-91-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Moor%20Mother%20top%20songs"
-      },
-      {
-        "id": "pitpe-91-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Moor%20Mother%20top%20songs"
+        "url": "https://open.spotify.com/search/Moor%20Mother%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Moor%20Mother%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -4108,39 +2059,13 @@ const starterArtists = [
     "bio": "STAR BANDZ is an artist associated with the underground rap · alternative scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-92-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-92-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/STAR%20BANDZ%20top%20songs"
-      },
-      {
-        "id": "pitpe-92-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/STAR%20BANDZ%20top%20songs"
-      },
-      {
-        "id": "pitpe-92-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/STAR%20BANDZ%20top%20songs"
-      },
-      {
-        "id": "pitpe-92-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/STAR%20BANDZ%20top%20songs"
-      },
-      {
-        "id": "pitpe-92-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/STAR%20BANDZ%20top%20songs"
+        "url": "https://open.spotify.com/search/STAR%20BANDZ%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=STAR%20BANDZ%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -4153,39 +2078,13 @@ const starterArtists = [
     "bio": "Monaleo is an artist associated with the underground rap · alternative scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-93-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-93-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Monaleo%20top%20songs"
-      },
-      {
-        "id": "pitpe-93-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Monaleo%20top%20songs"
-      },
-      {
-        "id": "pitpe-93-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Monaleo%20top%20songs"
-      },
-      {
-        "id": "pitpe-93-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Monaleo%20top%20songs"
-      },
-      {
-        "id": "pitpe-93-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Monaleo%20top%20songs"
+        "url": "https://open.spotify.com/search/Monaleo%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Monaleo%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -4198,39 +2097,13 @@ const starterArtists = [
     "bio": "Armani Caesar is an artist associated with the underground rap · alternative scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-94-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-94-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Armani%20Caesar%20top%20songs"
-      },
-      {
-        "id": "pitpe-94-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Armani%20Caesar%20top%20songs"
-      },
-      {
-        "id": "pitpe-94-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Armani%20Caesar%20top%20songs"
-      },
-      {
-        "id": "pitpe-94-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Armani%20Caesar%20top%20songs"
-      },
-      {
-        "id": "pitpe-94-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Armani%20Caesar%20top%20songs"
+        "url": "https://open.spotify.com/search/Armani%20Caesar%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Armani%20Caesar%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -4243,39 +2116,13 @@ const starterArtists = [
     "bio": "Lakeyah is an artist associated with the underground rap · alternative scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-95-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-95-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Lakeyah%20top%20songs"
-      },
-      {
-        "id": "pitpe-95-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lakeyah%20top%20songs"
-      },
-      {
-        "id": "pitpe-95-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lakeyah%20top%20songs"
-      },
-      {
-        "id": "pitpe-95-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lakeyah%20top%20songs"
-      },
-      {
-        "id": "pitpe-95-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Lakeyah%20top%20songs"
+        "url": "https://open.spotify.com/search/Lakeyah%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Lakeyah%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -4288,39 +2135,13 @@ const starterArtists = [
     "bio": "Baby Tate is an artist associated with the underground rap · alternative scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-96-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-96-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Baby%20Tate%20top%20songs"
-      },
-      {
-        "id": "pitpe-96-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Baby%20Tate%20top%20songs"
-      },
-      {
-        "id": "pitpe-96-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Baby%20Tate%20top%20songs"
-      },
-      {
-        "id": "pitpe-96-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Baby%20Tate%20top%20songs"
-      },
-      {
-        "id": "pitpe-96-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Baby%20Tate%20top%20songs"
+        "url": "https://open.spotify.com/search/Baby%20Tate%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Baby%20Tate%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -4333,39 +2154,13 @@ const starterArtists = [
     "bio": "Kash Doll is an artist associated with the underground rap · alternative scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-97-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-97-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Kash%20Doll%20top%20songs"
-      },
-      {
-        "id": "pitpe-97-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Kash%20Doll%20top%20songs"
-      },
-      {
-        "id": "pitpe-97-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Kash%20Doll%20top%20songs"
-      },
-      {
-        "id": "pitpe-97-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Kash%20Doll%20top%20songs"
-      },
-      {
-        "id": "pitpe-97-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Kash%20Doll%20top%20songs"
+        "url": "https://open.spotify.com/search/Kash%20Doll%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Kash%20Doll%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -4378,39 +2173,13 @@ const starterArtists = [
     "bio": "Leikeli47 is an artist associated with the underground rap · alternative scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-98-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-98-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Leikeli47%20top%20songs"
-      },
-      {
-        "id": "pitpe-98-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Leikeli47%20top%20songs"
-      },
-      {
-        "id": "pitpe-98-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Leikeli47%20top%20songs"
-      },
-      {
-        "id": "pitpe-98-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Leikeli47%20top%20songs"
-      },
-      {
-        "id": "pitpe-98-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Leikeli47%20top%20songs"
+        "url": "https://open.spotify.com/search/Leikeli47%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Leikeli47%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -4423,39 +2192,13 @@ const starterArtists = [
     "bio": "Chika is an artist associated with the underground rap · alternative scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-99-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-99-pending",
+        "title": "TOP 5 PENDING VERIFICATION",
+        "album": "Not yet verified — search links only",
         "streams": "",
-        "url": "https://open.spotify.com/search/Chika%20top%20songs"
-      },
-      {
-        "id": "pitpe-99-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Chika%20top%20songs"
-      },
-      {
-        "id": "pitpe-99-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Chika%20top%20songs"
-      },
-      {
-        "id": "pitpe-99-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Chika%20top%20songs"
-      },
-      {
-        "id": "pitpe-99-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
-        "streams": "",
-        "url": "https://open.spotify.com/search/Chika%20top%20songs"
+        "url": "https://open.spotify.com/search/Chika%20top%20songs",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Chika%20top%20songs",
+        "verified": false
       }
     ]
   },
@@ -4468,39 +2211,49 @@ const starterArtists = [
     "bio": "Lil Uzi Vert is an artist associated with the alternative hip-hop scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
-        "id": "pitpe-100-1",
-        "title": "Find popular song 1",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-100-verified-1",
+        "title": "XO Tour Llif3",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20Uzi%20Vert%20top%20songs"
+        "url": "https://open.spotify.com/search/Lil%20Uzi%20Vert%20XO%20Tour%20Llif3",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Lil%20Uzi%20Vert%20XO%20Tour%20Llif3",
+        "verified": true
       },
       {
-        "id": "pitpe-100-2",
-        "title": "Find popular song 2",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-100-verified-2",
+        "title": "20 Min",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20Uzi%20Vert%20top%20songs"
+        "url": "https://open.spotify.com/search/Lil%20Uzi%20Vert%2020%20Min",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Lil%20Uzi%20Vert%2020%20Min",
+        "verified": true
       },
       {
-        "id": "pitpe-100-3",
-        "title": "Find popular song 3",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-100-verified-3",
+        "title": "The Way Life Goes (feat. Oh Wonder)",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20Uzi%20Vert%20top%20songs"
+        "url": "https://open.spotify.com/search/Lil%20Uzi%20Vert%20The%20Way%20Life%20Goes%20%28feat.%20Oh%20Wonder%29",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Lil%20Uzi%20Vert%20The%20Way%20Life%20Goes%20%28feat.%20Oh%20Wonder%29",
+        "verified": true
       },
       {
-        "id": "pitpe-100-4",
-        "title": "Find popular song 4",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-100-verified-4",
+        "title": "Bad and Boujee (feat. Lil Uzi Vert)",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20Uzi%20Vert%20top%20songs"
+        "url": "https://open.spotify.com/search/Lil%20Uzi%20Vert%20Bad%20and%20Boujee%20%28feat.%20Lil%20Uzi%20Vert%29",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Lil%20Uzi%20Vert%20Bad%20and%20Boujee%20%28feat.%20Lil%20Uzi%20Vert%29",
+        "verified": true
       },
       {
-        "id": "pitpe-100-5",
-        "title": "Find popular song 5",
-        "album": "Spotify search — verify track title",
+        "id": "pitpe-artist-100-verified-5",
+        "title": "Shoota (feat. Lil Uzi Vert)",
+        "album": "Spotify lifetime-stream ranking · snapshot Dec 2026 · includes features",
         "streams": "",
-        "url": "https://open.spotify.com/search/Lil%20Uzi%20Vert%20top%20songs"
+        "url": "https://open.spotify.com/search/Lil%20Uzi%20Vert%20Shoota%20%28feat.%20Lil%20Uzi%20Vert%29",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=Lil%20Uzi%20Vert%20Shoota%20%28feat.%20Lil%20Uzi%20Vert%29",
+        "verified": true
       }
     ]
   }
@@ -4545,7 +2298,7 @@ function App() {
 
   return <div className="app">
     <header className="topbar">
-      <a className="logo" href="#" onClick={()=>{setAdmin(false);setActive(null)}}>PITPE</a>
+      <a className="logo" href="#" onClick={()=>{setAdmin(false);setActive(null)}}>PITPE<span>®</span></a>
       <nav className={mobileMenu?"nav open":"nav"}>
         <a href="#artists" onClick={()=>setMobileMenu(false)}>ARTISTS</a><a href="#charts" onClick={()=>setMobileMenu(false)}>CHARTS</a><a href="#about" onClick={()=>setMobileMenu(false)}>ABOUT</a>
       </nav>
@@ -4560,26 +2313,26 @@ function App() {
         {[["name","Artist name"],["tag","Location / country"],["genre","Genre / tags"],["image","Image URL"],["track","Featured track"],["album","Album / project"],["streams","Stream count (number)"],["url","Listen URL"]].map(([key,label])=><label key={key}>{label}<input required={["name","tag","genre"].includes(key)} value={form[key]} onChange={e=>setForm({...form,[key]:e.target.value})} placeholder={label}/></label>)}
         <label className="wide">Artist bio<textarea value={form.bio} onChange={e=>setForm({...form,bio:e.target.value})} rows="3"/></label>
       </div><div className="editor-actions"><button type="button" className="outline-btn" onClick={()=>setEditing(null)}>CANCEL</button><button className="solid-btn">SAVE ARTIST</button></div></form>}
-      <div className="admin-list">{artists.map(a=><div className="admin-row" key={a.id}><img src={a.image} alt=""/><div className="admin-artist"><b>{a.name}</b><small>{a.tag} · {a.genre}</small></div><span className="track-count">{a.tracks.length} TRACKS</span><button className="icon-btn" onClick={()=>openEdit(a)}><Pencil size={16}/></button><button className="icon-btn danger" onClick={()=>deleteArtist(a.id)}><Trash2 size={16}/></button></div>)}</div>
+      <div className="admin-list">{artists.map(a=><div className="admin-row" key={a.id}><ArtistPhoto name={a.name} fallback={a.image} alt={a.name} enabled={a.photoLookup}/><div className="admin-artist"><b>{a.name}</b><small>{a.tag} · {a.genre}</small></div><span className="track-count">{a.tracks.length} TRACKS</span><button className="icon-btn" onClick={()=>openEdit(a)}><Pencil size={16}/></button><button className="icon-btn danger" onClick={()=>deleteArtist(a.id)}><Trash2 size={16}/></button></div>)}</div>
       <p className="admin-note">DEMO STORAGE: Changes are saved only in this browser using localStorage. This is not a secure production admin system.</p></>}
     </main> : active ? <main className="artist-detail">
-      <button className="back-link" onClick={()=>setActive(null)}>← BACK TO INDEX</button><div className="detail-grid"><div className="detail-image"><img src={active.image} alt={active.name}/><span className="image-stamp">PITPE / ARTIST FILE</span></div><div className="detail-info"><div className="eyebrow">{active.tag} / ARTIST PROFILE</div><h1>{active.name}</h1><div className="genre">{active.genre}</div><p>{active.bio}</p><div className="detail-tracks"><div className="section-kicker">TOP TRACK DISCOVERY <span>({active.tracks.length})</span></div>{active.tracks.map((t,i)=><div className="track-row" key={t.id}><span className="track-no">0{i+1}</span><div><b>{t.title}</b><small>{t.album}</small></div><span className="stream-value">{Number(t.streams)>0?Number(t.streams).toLocaleString()+" streams":"STREAM DATA N/A"}</span><a href={t.url || "#"} target="_blank" rel="noreferrer" className="play-link">OPEN ↗</a></div>)}</div></div></div>
+      <button className="back-link" onClick={()=>setActive(null)}>← BACK TO INDEX</button><div className="detail-grid"><div className="detail-image"><ArtistPhoto name={active.name} fallback={active.image} alt={active.name} enabled={active.photoLookup} loading="eager"/><span className="image-stamp">PITPE / ARTIST FILE</span></div><div className="detail-info"><div className="eyebrow">{active.tag} / ARTIST PROFILE</div><h1>{active.name}</h1><div className="genre">{active.genre}</div><p>{active.bio}</p><div className="detail-tracks"><div className="section-kicker">TOP TRACKS / VERIFIED + PENDING <span>({active.tracks.length})</span></div>{active.tracks.map((t,i)=><div className="track-row" key={t.id}><span className="track-no">0{i+1}</span><div><b>{t.title}</b><small>{t.album}</small></div><span className="stream-value">{Number(t.streams)>0?Number(t.streams).toLocaleString()+" streams":"STREAM DATA N/A"}</span><span className="track-links"><a href={t.url || "#"} target="_blank" rel="noreferrer" className="play-link">SPOTIFY ↗</a><a href={t.youtubeUrl || ("https://www.youtube.com/results?search_query="+encodeURIComponent(active.name+" "+t.title))} target="_blank" rel="noreferrer" className="play-link">YOUTUBE ↗</a></span></div>)}</div></div></div>
     </main> : <>
       <section className="hero"><div className="hero-mark">P/</div><div className="hero-copy"><div className="eyebrow"><Globe2 size={13}/> INDEPENDENT MUSIC ARCHIVE — WORLDWIDE</div><h1>UNDERGROUND<br/><em>IS NOT</em> DEAD<span>.</span></h1><p>A living index of underground rap, new sounds<br className="desktop-only"/> and artists moving culture forward.</p><a href="#artists" className="hero-cta">EXPLORE THE INDEX <ArrowUpRight size={17}/></a></div><div className="hero-side"><span>VOL. 001</span><span>EST. 2026</span><span>NO RULES / NO GENRE LIMITS</span></div><div className="hero-bottom"><span>SCROLL TO DISCOVER ↓</span><span>HIP-HOP / RAP / EXPERIMENTAL</span></div></section>
 
       <section className="ticker"><div>NO MAINSTREAM FILTER <b>✳</b> GLOBAL UNDERGROUND <b>✳</b> NEW WAVE FOREVER <b>✳</b> NO MAINSTREAM FILTER <b>✳</b> GLOBAL UNDERGROUND <b>✳</b></div></section>
       <section id="artists" className="section artists-section"><div className="section-heading"><div><div className="eyebrow">01 / THE DIRECTORY</div><h2>ARTIST<span> INDEX</span></h2></div><div className="artist-count">{String(artists.length).padStart(2,"0")} ARTISTS / WORLDWIDE</div></div>
         <div className="search-wrap"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="SEARCH ARTIST, LOCATION, SOUND..."/><span>⌕</span></div>
-        <div className="artist-grid">{filtered.map((a,i)=><button className="artist-card" key={a.id} onClick={()=>setActive(a)}><div className="artist-photo"><img src={a.image} alt={a.name} loading="lazy"/><span className="card-number">PITPE / {String(i+1).padStart(2,"0")}</span><span className="card-arrow"><ArrowUpRight/></span></div><div className="artist-meta"><div><h3>{a.name}</h3><p>{a.tag}</p></div><span>{a.genre}</span></div></button>)}</div>
+        <div className="artist-grid">{filtered.map((a,i)=><button className="artist-card" key={a.id} onClick={()=>setActive(a)}><div className="artist-photo"><ArtistPhoto name={a.name} fallback={a.image} alt={a.name} enabled={a.photoLookup}/><span className="card-number">PITPE / {String(i+1).padStart(2,"0")}</span><span className="card-arrow"><ArrowUpRight/></span></div><div className="artist-meta"><div><h3>{a.name}</h3><p>{a.tag}</p></div><span>{a.genre}</span></div></button>)}</div>
         {filtered.length===0 && <div className="empty">NO ARTISTS FOUND — TRY ANOTHER SEARCH.</div>}
       </section>
       <section id="charts" className="section charts-section"><div className="section-heading"><div><div className="eyebrow">02 / MOST PLAYED</div><h2>STREAM<span> CHART</span></h2></div><div className="artist-count">EDITORIAL RANKING</div></div>
         {ranked.length ? <div className="chart-list">{ranked.map((t,i)=><div className="chart-row" key={t.id}><span className="chart-rank">{String(i+1).padStart(2,"0")}</span><div className="chart-track"><b>{t.title}</b><small>{t.artist}</small></div><span className="chart-streams">{Number(t.streams).toLocaleString()}</span><a href={t.url||"#"} target="_blank" rel="noreferrer">LISTEN ↗</a></div>)}</div> : <div className="chart-empty"><Disc3 size={28}/><div><b>CHART DATA AWAITING INPUT</b><p>Verified stream counts will appear here once added through the admin dashboard.</p></div></div>}
         <p className="data-note">Stream counts are not invented. Add verified figures and source details in the admin panel.</p>
       </section>
-      <section id="about" className="about-section"><div className="eyebrow">03 / ABOUT PITPE</div><h2>BUILT FOR THE<br/><em>OUTSIDE</em> SOUND.</h2><p>PITPE documents the artists, tracks and movements shaping underground rap around the world. No gatekeeping. Just discovery.</p><span className="about-sign">PITPE — 2026</span></section>
+      <section id="about" className="about-section"><div className="eyebrow">03 / ABOUT PITPE</div><h2>BUILT FOR THE<br/><em>OUTSIDE</em> SOUND.</h2><p>PITPE documents the artists, tracks and movements shaping underground rap around the world. No gatekeeping. Just discovery.</p><span className="about-sign">PITPE® — 2026</span></section>
     </>}
-    <footer><a className="logo" href="#">PITPE</a><span>UNDERGROUND IS NOT DEAD.</span><span>© 2026 PITPE — INDEPENDENT MUSIC INDEX</span></footer>
+    <footer><a className="logo" href="#">PITPE<span>®</span></a><span>UNDERGROUND IS NOT DEAD.</span><span>© 2026 PITPE — INDEPENDENT MUSIC INDEX</span></footer>
   </div>;
 }
 createRoot(document.getElementById("root")).render(<App/>);

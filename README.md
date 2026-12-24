@@ -1,4 +1,4 @@
-# PITPE — Underground Music Index
+# PITPE® — Underground Music Index
 
 A responsive React + Vite starter for a worldwide underground rap / hip-hop directory.
 
@@ -49,7 +49,9 @@ Profile images are generated initials placeholders, not official artist photogra
 Country, genre, and short bio fields are starter metadata and should be reviewed for accuracy.
 
 
-## Visual update
-- PITPE branding no longer includes the registered symbol.
-- Homepage uses a dark navy / electric-blue visual theme.
-- No decorative people or stock-photo sections are used; image areas are reserved for artist profile images.
+## Top-track research update (Dec 2026)
+Eight artist profiles currently contain five track titles each, based on the Spotify lifetime-stream ranking snapshots surfaced by Kworb: Playboi Carti, Lil Uzi Vert, Thaiboy Digital, Bladee, Yung Lean, Rico Nasty, Trippie Redd, and Ecco2k. The rankings include featured appearances where those are among the artist's most-streamed credits. Each title links to Spotify and YouTube search results (not guaranteed direct track URLs). The other 92 profiles are explicitly marked TOP 5 PENDING VERIFICATION and have search shortcuts only; no song titles have been invented. Rankings can change over time.
+
+
+## Artist photos (first 50 profiles)
+The first 50 starter profiles now attempt to load a matching artist thumbnail from the Wikipedia REST page-summary API when the site is online. If a page has no thumbnail, the request fails, or the browser is offline, the existing PITPE initials/avatar fallback remains visible. The remaining 50 profiles keep their existing fallback images. This is a live lookup, not 50 image files bundled in the ZIP; review each match before publishing, because Wikipedia page matching can be ambiguous for some stage names. Image rights and attribution should be checked for each image before public/commercial use.
