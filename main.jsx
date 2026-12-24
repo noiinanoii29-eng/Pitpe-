@@ -24,8 +24,8 @@ const starterArtists = [
     "name": "Playboi Carti",
     "tag": "USA",
     "genre": "UNDERGROUND RAP · TRAP",
-    "image": "https://ui-avatars.com/api/?name=Playboi%20Carti&background=111111&color=eeeeee&size=512&bold=true",,
-    "photoLookup": true
+    "image": "https://ui-avatars.com/api/?name=Playboi%20Carti&background=111111&color=eeeeee&size=512&bold=true",
+    "photoLookup": true,
     "bio": "Playboi Carti is an artist associated with the underground rap · trap scene. This profile is a PITPE directory entry; biography details should be verified before publication.",
     "tracks": [
       {
